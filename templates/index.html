@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ice Cycle — Cycles de Réfrigération</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a href="{{ url_for('landing') }}" class="logo" style="text-decoration:none;color:inherit">
+    <div class="logo-mark">
+      <svg viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="iceGrad" x1="0" y1="0" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#7dd4ef"/>
+            <stop offset="100%" stop-color="#1a6aaa"/>
+          </linearGradient>
+        </defs>
+        <polygon points="21,2 36,11 36,31 21,40 6,31 6,11" stroke="url(#iceGrad)" stroke-width="1.2" fill="none" opacity="0.6"/>
+        <circle cx="21" cy="21" r="10" stroke="#40b4dc" stroke-width="1" fill="none" stroke-dasharray="3 2" opacity="0.4"/>
+        <path d="M21 11 A10 10 0 0 1 31 21" stroke="#40b4dc" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M31 21 A10 10 0 0 1 11 21" stroke="#ff5e3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M11 21 A10 10 0 0 1 21 11" stroke="#40b4dc" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <polygon points="21,11 18.5,14.5 23.5,14.5" fill="#40b4dc"/>
+        <polygon points="11,21 13.5,17.5 13.5,24.5" fill="#40b4dc"/>
+        <polygon points="31,21 28.5,18 28.5,24" fill="#ff5e3a"/>
+        <circle cx="21" cy="21" r="2.5" fill="#40b4dc" opacity="0.9"/>
+        <line x1="21" y1="2" x2="21" y2="5" stroke="#7dd4ef" stroke-width="1" opacity="0.5"/>
+        <line x1="21" y1="37" x2="21" y2="40" stroke="#7dd4ef" stroke-width="1" opacity="0.5"/>
+        <line x1="36" y1="11" x2="33.5" y2="12.5" stroke="#7dd4ef" stroke-width="1" opacity="0.5"/>
+        <line x1="6" y1="11" x2="8.5" y2="12.5" stroke="#7dd4ef" stroke-width="1" opacity="0.5"/>
+        <line x1="36" y1="31" x2="33.5" y2="29.5" stroke="#7dd4ef" stroke-width="1" opacity="0.5"/>
+        <line x1="6" y1="31" x2="8.5" y2="29.5" stroke="#7dd4ef" stroke-width="1" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <div class="logo-name">ICE <span>CYCLE</span></div>
+      <div class="logo-sub">Thermodynamic Analyzer · v2.0</div>
+    </div>
+  </a>
+  <div class="header-right">
+    <span class="htag">PENG-ROBINSON EOS</span>
+    <span class="htag">COOLPROP</span>
+    <span class="htag">FLASK</span>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" id="tab-ph" onclick="switchTab('ph')">
+    <span class="tab-dot"></span>DIAGRAMME LOG P-H
+  </button>
+  <button class="tab" id="tab-fs" onclick="switchTab('fs')">
+    <span class="tab-dot"></span>SCHÉMA D'INSTALLATION
+  </button>
+</div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="card">
+      <div class="sec">Réfrigérant</div>
+      <div class="ref-grid" id="refGrid">
+        {% for ref in refrigerants %}
+        <button class="ref-btn" data-ref="{{ ref.key }}" onclick="selectRef('{{ ref.key }}')">
+          <div class="rn">{{ ref.name }}</div>
+          <div class="rs">{{ ref.type }} · M={{ ref.M }}</div>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec">Conditions opératoires</div>
+      <div class="toggle-row">
+        <button class="tb active" id="btnTemp" onclick="setMode('T')">TEMPÉRATURES</button>
+        <button class="tb" id="btnPres" onclick="setMode('P')">PRESSIONS</button>
+      </div>
+
+      <div id="inputsTemp">
+        <div class="ig">
+          <div class="il">
+            <span>T_évaporation</span>
+            <span class="lim" id="limTevap"></span>
+          </div>
+          <div class="iw">
+            <input type="number" id="Tevap" step="0.5" oninput="validateInput('Tevap')">
+            <span class="iu">°C</span>
+          </div>
+          <div class="em" id="errTevap"></div>
+        </div>
+        <div class="ig">
+          <div class="il">
+            <span>T_condensation</span>
+            <span class="lim" id="limTcond"></span>
+          </div>
+          <div class="iw">
+            <input type="number" id="Tcond" step="0.5" oninput="validateInput('Tcond')">
+            <span class="iu">°C</span>
+          </div>
+          <div class="em" id="errTcond"></div>
+        </div>
+      </div>
+
+      <div id="inputsPres" style="display:none;">
+        <div class="ig">
+          <div class="il">
+            <span>P_évaporation</span>
+            <span class="lim" id="limPevap"></span>
+          </div>
+          <div class="iw">
+            <input type="number" id="Pevap" step="0.01" oninput="validateInput('Pevap')">
+            <span class="iu">bar</span>
+          </div>
+          <div class="em" id="errPevap"></div>
+        </div>
+        <div class="ig">
+          <div class="il">
+            <span>P_condensation</span>
+            <span class="lim" id="limPcond"></span>
+          </div>
+          <div class="iw">
+            <input type="number" id="Pcond" step="0.01" oninput="validateInput('Pcond')">
+            <span class="iu">bar</span>
+          </div>
+          <div class="em" id="errPcond"></div>
+        </div>
+      </div>
+
+      <div class="sec" style="margin-top:1rem;">Paramètres avancés</div>
+      <div class="ig">
+        <div class="il"><span>Surchauffe</span></div>
+        <div class="sr">
+          <input type="range" id="superheat" min="0" max="20" step="1" value="5"
+                 oninput="document.getElementById('shv').textContent=this.value">
+          <span class="sv" id="shv">5</span>
+          <span style="font-size:10px;color:var(--text3)"> K</span>
+        </div>
+      </div>
+      <div class="ig">
+        <div class="il"><span>Sous-refroidissement</span></div>
+        <div class="sr">
+          <input type="range" id="subcool" min="0" max="15" step="1" value="5"
+                 oninput="document.getElementById('scv').textContent=this.value">
+          <span class="sv" id="scv">5</span>
+          <span style="font-size:10px;color:var(--text3)"> K</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec">Isolignes</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+        <label class="iso-label">
+          <input type="checkbox" id="showIsotherms" checked>
+          <span>Isothermes</span>
+        </label>
+        <label class="iso-label">
+          <input type="checkbox" id="showIsentropes" checked>
+          <span>Isentropes</span>
+        </label>
+        <label class="iso-label">
+          <input type="checkbox" id="showIsoquality" checked>
+          <span>Iso-titres</span>
+        </label>
+        <label class="iso-label">
+          <input type="checkbox" id="showIsochores">
+          <span>Isochores</span>
+        </label>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">▶ CALCULER LE CYCLE</button>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TAB 1 : Diagramme P-h -->
+    <div class="panel active" id="panel-ph">
+      <div class="chart-area">
+        <div class="chart-hdr">
+          <div class="ct">Diagramme <span>log P – h</span></div>
+          <div class="layer-btns">
+            <button class="lb on" id="layerCycle" onclick="toggleLayer('cycle')">CYCLE</button>
+            <button class="lb on" id="layerDome" onclick="toggleLayer('dome')">CLOCHE</button>
+            <button class="lb on" id="layerIso" onclick="toggleLayer('iso')">ISOLIGNES</button>
+          </div>
+        </div>
+        <div class="cw">
+          <div id="placeholder" class="ph-placeholder">
+            <div class="phi">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L12 22M2 12L22 12M5 5L19 19M19 5L5 19"
+                      stroke="currentColor" stroke-width="1" opacity="0.5"/>
+                <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.2" fill="none"/>
+              </svg>
+            </div>
+            <p>SÉLECTIONNEZ UN RÉFRIGÉRANT</p>
+            <p style="opacity:0.4">ET DÉFINISSEZ LES CONDITIONS D'OPÉRATION</p>
+          </div>
+          <canvas id="phChart" style="display:none;"></canvas>
+        </div>
+      </div>
+
+      <div class="res-strip" id="resStrip" style="display:none;">
+        <div class="rc hl">
+          <div class="rl">COP</div>
+          <div class="rv" id="resCOP">—</div>
+        </div>
+        <div class="rc">
+          <div class="rl">W_COMP <span class="ru">kJ/kg</span></div>
+          <div class="rv" id="resWcomp">—</div>
+        </div>
+        <div class="rc">
+          <div class="rl">Q_EVAP <span class="ru">kJ/kg</span></div>
+          <div class="rv" id="resQevap">—</div>
+        </div>
+        <div class="rc">
+          <div class="rl">Q_COND <span class="ru">kJ/kg</span></div>
+          <div class="rv" id="resQcond">—</div>
+        </div>
+        <div class="rc">
+          <div class="rl">TITRE X₄</div>
+          <div class="rv" id="resX4">—</div>
+        </div>
+        <div class="rc">
+          <div class="rl">η_ISENTR</div>
+          <div class="rv" id="resEta">100%</div>
+        </div>
+      </div>
+
+      <div class="pts-sec" id="ptsSection" style="display:none;">
+        <div class="sec" style="margin-bottom:8px;">Points du cycle</div>
+        <table class="pts-tbl">
+          <thead>
+            <tr>
+              <th>PT</th><th>DESCRIPTION</th>
+              <th>T (°C)</th><th>P (bar)</th>
+              <th>h (kJ/kg)</th><th>s (kJ/kg·K)</th><th>x</th>
+            </tr>
+          </thead>
+          <tbody id="ptBody"></tbody>
+        </table>
+      </div>
+
+      <div class="sbar">
+        <div class="sd" id="statusDot"></div>
+        <span id="statusMsg">En attente de calcul...</span>
+      </div>
+    </div>
+
+    <!-- TAB 2 : Flowsheet -->
+    <div class="panel" id="panel-fs">
+      <div class="flowsheet-panel">
+        <div class="fs-wrap">
+          <!-- Le SVG du flowsheet est dans flowsheet.js -->
+          <div id="flowsheet-container"></div>
+          <div class="fs-legend">
+            <div class="fs-leg-item">
+              <div class="leg-line" style="background:var(--cold);"></div>
+              Vapeur froide (basse P)
+            </div>
+            <div class="fs-leg-item">
+              <div class="leg-line" style="background:var(--hot);"></div>
+              Vapeur chaude (haute P)
+            </div>
+            <div class="fs-leg-item">
+              <div class="leg-line" style="background:var(--warm);"></div>
+              Liquide / Mélange
+            </div>
+          </div>
+          <div class="fs-tooltip" id="fsTooltip"></div>
+        </div>
+
+        <div class="fs-info" id="fsInfo">
+          <div class="fic">
+            <div class="fi-comp">COMPRESSEUR</div>
+            <div class="fi-row"><span class="fi-k">W_comp</span><span class="fi-v" id="fi-wcomp">— kJ/kg</span></div>
+            <div class="fi-row"><span class="fi-k">T_in</span><span class="fi-v" id="fi-t1">—°C</span></div>
+            <div class="fi-row"><span class="fi-k">T_out</span><span class="fi-v" id="fi-t2">—°C</span></div>
+          </div>
+          <div class="fic">
+            <div class="fi-comp" style="color:var(--hot);">CONDENSEUR</div>
+            <div class="fi-row"><span class="fi-k">Q_cond</span><span class="fi-v" id="fi-qcond">— kJ/kg</span></div>
+            <div class="fi-row"><span class="fi-k">T_sat</span><span class="fi-v" id="fi-tcond">—°C</span></div>
+            <div class="fi-row"><span class="fi-k">P_cond</span><span class="fi-v" id="fi-pcond">— bar</span></div>
+          </div>
+          <div class="fic">
+            <div class="fi-comp" style="color:var(--warm);">DÉTENDEUR</div>
+            <div class="fi-row"><span class="fi-k">Δh</span><span class="fi-v">≈ 0 kJ/kg</span></div>
+            <div class="fi-row"><span class="fi-k">Titre x₄</span><span class="fi-v" id="fi-x4">—</span></div>
+            <div class="fi-row"><span class="fi-k">Type</span><span class="fi-v">Isenthalpique</span></div>
+          </div>
+          <div class="fic">
+            <div class="fi-comp">ÉVAPORATEUR</div>
+            <div class="fi-row"><span class="fi-k">Q_evap</span><span class="fi-v" id="fi-qevap">— kJ/kg</span></div>
+            <div class="fi-row"><span class="fi-k">T_sat</span><span class="fi-v" id="fi-tevap">—°C</span></div>
+            <div class="fi-row"><span class="fi-k">P_evap</span><span class="fi-v" id="fi-pevap">— bar</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Données des réfrigérants injectées depuis Flask -->
+<script>
+  const REFRIGERANTS_META = {{ refrigerants | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/diagram.js') }}"></script>
+<script src="{{ url_for('static', filename='js/flowsheet.js') }}"></script>
+</body>
+</html>

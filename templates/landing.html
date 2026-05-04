@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ice Cycle — Thermodynamique réelle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-logo">
+      <svg class="nav-mark" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="18,2 32,10 32,26 18,34 4,26 4,10" stroke="#4FC3F7" stroke-width="1.5" fill="none" opacity="0.7"/>
+        <path d="M18 10 A8 8 0 0 1 26 18" stroke="#4FC3F7" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M26 18 A8 8 0 0 1 10 18" stroke="#e66" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M10 18 A8 8 0 0 1 18 10" stroke="#4FC3F7" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <polygon points="18,10 15.5,13.5 20.5,13.5" fill="#4FC3F7"/>
+        <circle cx="18" cy="18" r="2" fill="#4FC3F7"/>
+      </svg>
+      <span class="nav-name">ICE<span>CYCLE</span></span>
+    </div>
+    <div class="nav-links">
+      <a href="#cycle">Le cycle</a>
+      <a href="#fonctionnalites">Fonctionnalités</a>
+      <a href="#equipe">Équipe</a>
+      <a href="{{ url_for('simulator') }}" class="nav-cta">Simulateur →</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-glow glow-1"></div>
+      <div class="hero-glow glow-2"></div>
+      <div class="grid-overlay"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Thermodynamique appliquée · Équation de Peng-Robinson
+      </div>
+      <h1 class="hero-title">
+        Visualisez le <br>
+        <span class="gradient-text">cycle frigorifique</span><br>
+        en temps réel
+      </h1>
+      <p class="hero-lead">
+        Simulez des cycles de réfrigération réels sur diagrammes log&nbsp;<em>P‑h</em> 
+        avec modèles d'équations d'état, propriétés cohérentes et 6 fluides frigorigènes.
+        Idéal pour l'enseignement et l'analyse thermique.
+      </p>
+      <div class="hero-actions">
+        <a href="{{ url_for('simulator') }}" class="btn btn-primary">
+          <span>Lancer le simulateur</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#cycle" class="btn btn-ghost">Explorer le cycle</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-val">6</div>
+          <div class="stat-lbl">Fluides frigorigènes</div>
+        </div>
+        <div class="stat-div"></div>
+        <div class="stat">
+          <div class="stat-val">4</div>
+          <div class="stat-lbl">États du cycle</div>
+        </div>
+        <div class="stat-div"></div>
+        <div class="stat">
+          <div class="stat-val">PR</div>
+          <div class="stat-lbl">Peng–Robinson EOS</div>
+        </div>
+        <div class="stat-div"></div>
+        <div class="stat">
+          <div class="stat-val">log<em>P‑h</em></div>
+          <div class="stat-lbl">Diagramme</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANIMATED CYCLE DIAGRAM -->
+    <div class="hero-diagram" aria-label="Schéma du cycle frigorifique">
+      <svg class="cycle-svg" viewBox="0 0 520 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="coldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#4FC3F7"/>
+            <stop offset="100%" stop-color="#29B6F6"/>
+          </linearGradient>
+          <linearGradient id="hotGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#FF6B6B"/>
+            <stop offset="100%" stop-color="#EE4444"/>
+          </linearGradient>
+          <linearGradient id="compGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#4FC3F7"/>
+            <stop offset="100%" stop-color="#0D47A1"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+            <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <marker id="arrowBlue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#4FC3F7"/>
+          </marker>
+          <marker id="arrowRed" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#FF6B6B"/>
+          </marker>
+          <marker id="arrowWarm" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#FFB74D"/>
+          </marker>
+        </defs>
+
+        <!-- Background panels -->
+        <!-- Évaporateur panel -->
+        <rect x="20" y="300" width="160" height="80" rx="10" fill="#0D1B2A" stroke="#4FC3F7" stroke-opacity="0.3" stroke-width="1"/>
+        <text x="100" y="328" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#4FC3F7" letter-spacing="2">ÉVAPORATEUR</text>
+        <text x="100" y="348" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#4FC3F7" opacity="0.5">Q_evap ↑ absorption</text>
+        <text x="100" y="364" text-anchor="middle" font-family="Space Grotesk" font-size="11" fill="#7dd4ef">Isobare · Isotherme</text>
+
+        <!-- Condenseur panel -->
+        <rect x="340" y="40" width="160" height="80" rx="10" fill="#1a0a0a" stroke="#FF6B6B" stroke-opacity="0.3" stroke-width="1"/>
+        <text x="420" y="68" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#FF6B6B" letter-spacing="2">CONDENSEUR</text>
+        <text x="420" y="88" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#FF6B6B" opacity="0.5">Q_cond ↓ rejet</text>
+        <text x="420" y="104" text-anchor="middle" font-family="Space Grotesk" font-size="11" fill="#ff8a80">Isobare · Isotherme</text>
+
+        <!-- Compresseur circle -->
+        <circle cx="340" cy="340" r="46" fill="#0a1520" stroke="#4FC3F7" stroke-opacity="0.4" stroke-width="1.5"/>
+        <circle cx="340" cy="340" r="38" fill="none" stroke="#4FC3F7" stroke-opacity="0.15" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="340" y="334" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#4FC3F7" letter-spacing="1.5">COMPRESSEUR</text>
+        <text x="340" y="350" text-anchor="middle" font-family="Space Grotesk" font-size="10" fill="#7dd4ef">Isentropique</text>
+        <!-- Spinning blades -->
+        <g id="compRotor" style="transform-origin:340px 340px">
+          <line x1="340" y1="310" x2="340" y2="326" stroke="#4FC3F7" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+          <line x1="340" y1="354" x2="340" y2="370" stroke="#4FC3F7" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+          <line x1="310" y1="340" x2="326" y2="340" stroke="#4FC3F7" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+          <line x1="354" y1="340" x2="370" y2="340" stroke="#4FC3F7" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+          <line x1="319" y1="319" x2="330" y2="330" stroke="#4FC3F7" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+          <line x1="350" y1="350" x2="361" y2="361" stroke="#4FC3F7" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+          <line x1="361" y1="319" x2="350" y2="330" stroke="#4FC3F7" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+          <line x1="330" y1="350" x2="319" y2="361" stroke="#4FC3F7" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+        </g>
+        <circle cx="340" cy="340" r="6" fill="#4FC3F7" opacity="0.9"/>
+
+        <!-- Détendeur diamond -->
+        <polygon points="180,210 210,230 180,250 150,230" fill="#0a1a10" stroke="#FFB74D" stroke-opacity="0.5" stroke-width="1.5"/>
+        <text x="180" y="224" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#FFB74D" letter-spacing="1">DÉTENDEUR</text>
+        <text x="180" y="238" text-anchor="middle" font-family="Space Grotesk" font-size="9" fill="#FFB74D" opacity="0.8">Isenthalpique</text>
+
+        <!-- ─── FLOW LINES ─── -->
+
+        <!-- 1→2 Compressor inlet (cold vapor → compressor): bottom-left evap → compressor -->
+        <path d="M180,340 L294,340" stroke="#4FC3F7" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrowBlue)" filter="url(#glow)">
+          <animate attributeName="stroke-dashoffset" from="200" to="0" dur="3s" repeatCount="indefinite"/>
+        </path>
+        <path d="M180,340 L294,340" stroke="#4FC3F7" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="8 6" opacity="0.4">
+          <animate attributeName="stroke-dashoffset" from="200" to="0" dur="3s" repeatCount="indefinite"/>
+        </path>
+
+        <!-- 2→3 Compressor outlet (hot vapor → condenser): compressor → top-right condenser -->
+        <path d="M340,294 L340,200 L420,200 L420,120" stroke="#FF6B6B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowRed)" filter="url(#glow)">
+        </path>
+        <path d="M340,294 L340,200 L420,200 L420,120" stroke="#FF6B6B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 6" opacity="0.4">
+          <animate attributeName="stroke-dashoffset" from="0" to="-300" dur="2.5s" repeatCount="indefinite"/>
+        </path>
+
+        <!-- 3→4 Condenser outlet (liquid → expansion valve): condenser right → expansion valve -->
+        <path d="M340,80 L260,80 L180,160 L180,210" stroke="#FFB74D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowWarm)" filter="url(#glow)">
+        </path>
+        <path d="M340,80 L260,80 L180,160 L180,210" stroke="#FFB74D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 6" opacity="0.4">
+          <animate attributeName="stroke-dashoffset" from="0" to="-300" dur="2.8s" repeatCount="indefinite"/>
+        </path>
+
+        <!-- 4→1 Expansion valve → evaporator -->
+        <path d="M180,250 L180,300" stroke="#4FC3F7" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrowBlue)" filter="url(#glow)">
+        </path>
+        <path d="M180,250 L180,300" stroke="#4FC3F7" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 5" opacity="0.4">
+          <animate attributeName="stroke-dashoffset" from="100" to="0" dur="2s" repeatCount="indefinite"/>
+        </path>
+
+        <!-- State point labels -->
+        <!-- Point 1 : sortie évaporation -->
+        <circle cx="180" cy="340" r="6" fill="#0D1B2A" stroke="#4FC3F7" stroke-width="2" filter="url(#glow)"/>
+        <text x="170" y="358" font-family="JetBrains Mono" font-size="10" fill="#4FC3F7" text-anchor="middle">① Vapeur froide</text>
+        <text x="170" y="370" font-family="JetBrains Mono" font-size="8" fill="#4FC3F7" opacity="0.5" text-anchor="middle">basse P</text>
+
+        <!-- Point 2 : sortie compresseur -->
+        <circle cx="340" cy="294" r="6" fill="#0D1B2A" stroke="#FF6B6B" stroke-width="2" filter="url(#glow)"/>
+        <text x="370" y="290" font-family="JetBrains Mono" font-size="10" fill="#FF6B6B">② Vapeur chaude</text>
+        <text x="370" y="302" font-family="JetBrains Mono" font-size="8" fill="#FF6B6B" opacity="0.5">haute P</text>
+
+        <!-- Point 3 : sortie condenseur -->
+        <circle cx="340" cy="80" r="6" fill="#0D1B2A" stroke="#FFB74D" stroke-width="2" filter="url(#glow)"/>
+        <text x="330" y="74" font-family="JetBrains Mono" font-size="10" fill="#FFB74D" text-anchor="end">③ Liquide</text>
+        <text x="330" y="86" font-family="JetBrains Mono" font-size="8" fill="#FFB74D" text-anchor="end" opacity="0.5">sous-refroidi</text>
+
+        <!-- Point 4 : sortie détendeur -->
+        <circle cx="180" cy="250" r="6" fill="#0D1B2A" stroke="#4FC3F7" stroke-width="2" filter="url(#glow)"/>
+        <text x="120" y="254" font-family="JetBrains Mono" font-size="10" fill="#4FC3F7" text-anchor="middle">④ Mélange</text>
+        <text x="120" y="266" font-family="JetBrains Mono" font-size="8" fill="#4FC3F7" opacity="0.5" text-anchor="middle">diphasique</text>
+
+        <!-- Heat annotations -->
+        <!-- Q_evap -->
+        <g opacity="0.7">
+          <line x1="60" y1="340" x2="60" y2="298" stroke="#4FC3F7" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#arrowBlue)"/>
+          <text x="48" y="322" font-family="JetBrains Mono" font-size="9" fill="#4FC3F7" text-anchor="middle">Q</text>
+          <text x="56" y="326" font-family="JetBrains Mono" font-size="7" fill="#4FC3F7">evap</text>
+        </g>
+        <!-- Q_cond -->
+        <g opacity="0.7">
+          <line x1="500" y1="80" x2="500" y2="130" stroke="#FF6B6B" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#arrowRed)"/>
+          <text x="490" y="110" font-family="JetBrains Mono" font-size="9" fill="#FF6B6B" text-anchor="middle">Q</text>
+          <text x="498" y="114" font-family="JetBrains Mono" font-size="7" fill="#FF6B6B">cond</text>
+        </g>
+        <!-- W_comp -->
+        <g opacity="0.7">
+          <line x1="380" y1="355" x2="380" y2="320" stroke="#4FC3F7" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#arrowBlue)"/>
+          <text x="392" y="340" font-family="JetBrains Mono" font-size="9" fill="#4FC3F7">W</text>
+          <text x="402" y="344" font-family="JetBrains Mono" font-size="7" fill="#4FC3F7">comp</text>
+        </g>
+      </svg>
+
+      <!-- Legend -->
+      <div class="diagram-legend">
+        <div class="leg-item"><span class="leg-line cold"></span>Vapeur froide (basse P)</div>
+        <div class="leg-item"><span class="leg-line hot"></span>Vapeur chaude (haute P)</div>
+        <div class="leg-item"><span class="leg-line warm"></span>Liquide / Mélange</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CYCLE STEPS -->
+  <section class="cycle-section" id="cycle">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Le cycle frigorifique</div>
+        <h2>4 transformations thermodynamiques</h2>
+        <p>Le cycle vapeur compression transporte la chaleur du milieu froid vers le milieu chaud grâce à un fluide frigorigène.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card step-evap">
+          <div class="step-number">01</div>
+          <div class="step-icon">
+            <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="20" stroke="#4FC3F7" stroke-width="1.5" opacity="0.3"/><path d="M24 14v8M24 26v8M14 24h8M26 24h8" stroke="#4FC3F7" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="24" r="4" fill="#4FC3F7" opacity="0.6"/></svg>
+          </div>
+          <h3>Évaporation</h3>
+          <p class="step-type">Isobare · Isotherme</p>
+          <p>Le fluide frigorigène absorbe la chaleur du milieu à refroidir. Il passe de l'état liquide à la vapeur à basse pression et basse température.</p>
+          <div class="step-formula">Q<sub>évap</sub> = h<sub>1</sub> − h<sub>4</sub></div>
+        </div>
+
+        <div class="step-card step-comp">
+          <div class="step-number">02</div>
+          <div class="step-icon">
+            <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="20" stroke="#4FC3F7" stroke-width="1.5" opacity="0.3"/><path d="M16 32L24 16L32 32" stroke="#4FC3F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 27h10" stroke="#4FC3F7" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <h3>Compression</h3>
+          <p class="step-type">Isentropique</p>
+          <p>Le compresseur élève la pression et la température de la vapeur. Dans le cas idéal, la transformation est isentropique (sans échange de chaleur).</p>
+          <div class="step-formula">W<sub>comp</sub> = h<sub>2</sub> − h<sub>1</sub></div>
+        </div>
+
+        <div class="step-card step-cond">
+          <div class="step-number">03</div>
+          <div class="step-icon">
+            <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="20" stroke="#FF6B6B" stroke-width="1.5" opacity="0.3"/><path d="M24 34V26M24 22V14M14 24h8M26 24h8" stroke="#FF6B6B" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="24" r="4" fill="#FF6B6B" opacity="0.6"/></svg>
+          </div>
+          <h3>Condensation</h3>
+          <p class="step-type">Isobare · Isotherme</p>
+          <p>Le fluide chaud rejette sa chaleur vers l'extérieur. Il se condense à haute pression et se transforme en liquide sous-refroidi.</p>
+          <div class="step-formula" style="color:#FF6B6B;">Q<sub>cond</sub> = h<sub>2</sub> − h<sub>3</sub></div>
+        </div>
+
+        <div class="step-card step-detente">
+          <div class="step-number">04</div>
+          <div class="step-icon">
+            <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="20" stroke="#FFB74D" stroke-width="1.5" opacity="0.3"/><path d="M16 16L32 32M32 16L16 32" stroke="#FFB74D" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <h3>Détente</h3>
+          <p class="step-type">Isenthalpique</p>
+          <p>Le détendeur (valve d'expansion) réduit la pression du liquide. La détente est isenthalpique : l'enthalpie reste constante.</p>
+          <div class="step-formula" style="color:#FFB74D;">h<sub>3</sub> = h<sub>4</sub></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-section" id="fonctionnalites">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Fonctionnalités</div>
+        <h2>Tout ce dont vous avez besoin</h2>
+        <p>Des outils conçus pour la pédagogie, l'analyse et l'exploration numérique du génie thermique.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-main">
+          <div class="feat-tag">VISUALISATION</div>
+          <h3>Diagramme log&nbsp;<em>P‑h</em> interactif</h3>
+          <p>Tracé en temps réel du cycle sur diagramme de Mollier avec cloche de saturation et isolignes configurables : isothermes, isentropes, iso-titres et isochores.</p>
+          <!-- Mini log P-h diagram illustration -->
+          <div class="feat-diagram">
+            <svg viewBox="0 0 300 180" fill="none">
+              <rect width="300" height="180" rx="8" fill="#070d14"/>
+              <!-- Grid -->
+              <line x1="0" y1="60" x2="300" y2="60" stroke="#4FC3F7" stroke-opacity="0.07" stroke-width="1"/>
+              <line x1="0" y1="120" x2="300" y2="120" stroke="#4FC3F7" stroke-opacity="0.07" stroke-width="1"/>
+              <line x1="75" y1="0" x2="75" y2="180" stroke="#4FC3F7" stroke-opacity="0.07" stroke-width="1"/>
+              <line x1="150" y1="0" x2="150" y2="180" stroke="#4FC3F7" stroke-opacity="0.07" stroke-width="1"/>
+              <line x1="225" y1="0" x2="225" y2="180" stroke="#4FC3F7" stroke-opacity="0.07" stroke-width="1"/>
+              <!-- Dome -->
+              <path d="M60,160 Q90,20 150,12 Q210,20 240,160" stroke="#4FC3F7" stroke-width="1.5" fill="none" opacity="0.5"/>
+              <!-- Isotherms -->
+              <path d="M40,150 Q90,130 160,20" stroke="#4FC3F7" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.25"/>
+              <path d="M90,150 Q140,110 210,20" stroke="#4FC3F7" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.25"/>
+              <!-- Cycle -->
+              <polyline points="110,140 240,140 240,40 160,40 110,140" stroke="#4FC3F7" stroke-width="2" stroke-linejoin="round" fill="rgba(79,195,247,0.04)"/>
+              <!-- Points -->
+              <circle cx="110" cy="140" r="4" fill="#4FC3F7"/>
+              <circle cx="240" cy="140" r="4" fill="#4FC3F7" opacity="0.6"/>
+              <circle cx="240" cy="40" r="4" fill="#FF6B6B"/>
+              <circle cx="160" cy="40" r="4" fill="#FFB74D"/>
+              <!-- Labels -->
+              <text x="106" y="156" font-family="monospace" font-size="9" fill="#4FC3F7">1</text>
+              <text x="244" y="156" font-family="monospace" font-size="9" fill="#4FC3F7">2</text>
+              <text x="244" y="38" font-family="monospace" font-size="9" fill="#FF6B6B">3</text>
+              <text x="154" y="38" font-family="monospace" font-size="9" fill="#FFB74D">4</text>
+              <!-- Axis labels -->
+              <text x="10" y="170" font-family="monospace" font-size="7" fill="#4FC3F7" opacity="0.4">h (kJ/kg)</text>
+              <text x="4" y="16" font-family="monospace" font-size="7" fill="#4FC3F7" opacity="0.4" transform="rotate(-90, 10, 90)">log P</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="feat-stack">
+          <div class="feature-card">
+            <div class="feat-icon blue">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <h4>6 Fluides frigorigènes</h4>
+              <p>R134a, R410A, R290, R717, R32, R600a avec propriétés et limites de sécurité.</p>
+            </div>
+          </div>
+
+          <div class="feature-card">
+            <div class="feat-icon red">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <h4>Schéma d'installation</h4>
+              <p>Vue annotée de l'installation avec état du fluide dans chaque composant.</p>
+            </div>
+          </div>
+
+          <div class="feature-card">
+            <div class="feat-icon amber">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <h4>Performances en temps réel</h4>
+              <p>COP, travail de compression, puissances frigorifique et calorifique calculés instantanément.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="feature-card feature-wide">
+          <div class="feat-icon green">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div>
+            <h4>Table des points du cycle</h4>
+            <p>Température, pression, enthalpie, entropie et titre de vapeur pour chacun des 4 points d'état — avec surchauffe et sous-refroidissement configurables.</p>
+          </div>
+        </div>
+
+        <div class="feature-card feature-wide">
+          <div class="feat-icon purple">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <h4>Architecture modulaire · API Flask</h4>
+            <p>Séparation claire entre calcul thermodynamique (Peng-Robinson + CoolProp), API REST et interface. Facilement extensible pour projets et TD.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REFRIGERANTS -->
+  <section class="refs-section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Bibliothèque</div>
+        <h2>Fluides frigorigènes disponibles</h2>
+      </div>
+      <div class="refs-grid">
+        <div class="ref-pill"><span class="rp-name">R134a</span><span class="rp-type hfc">HFC</span><span class="rp-info">GWP 1430</span></div>
+        <div class="ref-pill"><span class="rp-name">R410A</span><span class="rp-type hfc">HFC</span><span class="rp-info">GWP 2088</span></div>
+        <div class="ref-pill"><span class="rp-name">R290</span><span class="rp-type nat">Naturel</span><span class="rp-info">GWP 3</span></div>
+        <div class="ref-pill"><span class="rp-name">R717</span><span class="rp-type nat">Naturel</span><span class="rp-info">NH₃</span></div>
+        <div class="ref-pill"><span class="rp-name">R32</span><span class="rp-type hfc">HFC</span><span class="rp-info">GWP 675</span></div>
+        <div class="ref-pill"><span class="rp-name">R600a</span><span class="rp-type nat">Naturel</span><span class="rp-info">Isobutane</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="team-section" id="equipe">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Équipe</div>
+        <h2>Développé par des ingénieurs</h2>
+        <p>Ingénieurs en procédés et génie chimique, passionnés de thermodynamique appliquée et d'outils numériques pédagogiques.</p>
+      </div>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar">HE</div>
+          <div class="team-info">
+            <strong>Hakima ENNSER</strong>
+            <span>Ingénieure Génie Chimique</span>
+          </div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">HK</div>
+          <div class="team-info">
+            <strong>Hamza KASSI</strong>
+            <span>Ingénieur Procédés</span>
+          </div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">NM</div>
+          <div class="team-info">
+            <strong>Nouhaila MADAKI</strong>
+            <span>Ingénieure Thermique</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section class="cta-section">
+    <div class="cta-glow"></div>
+    <div class="container">
+      <h2>Prêt à explorer votre premier cycle ?</h2>
+      <p>Choisissez un fluide, définissez vos conditions opératoires et visualisez instantanément le cycle sur le diagramme log P-h.</p>
+      <a href="{{ url_for('simulator') }}" class="btn btn-primary btn-large">
+        <span>Commencer la simulation</span>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3.75 9h10.5M9.75 4.5L14.25 9l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="cta-stack">
+        <span class="pill-sm">Flask</span>
+        <span class="pill-sm">CoolProp</span>
+        <span class="pill-sm">Peng-Robinson</span>
+        <span class="pill-sm">Chart.js</span>
+        <span class="pill-sm">100% Web</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-logo">
+        <span class="nav-name">ICE<span>CYCLE</span></span>
+        <span class="footer-sub">Thermodynamique pédagogique · v2.0</span>
+      </div>
+      <div class="footer-links">
+        <a href="#cycle">Le cycle</a>
+        <a href="#fonctionnalites">Fonctionnalités</a>
+        <a href="#equipe">Équipe</a>
+        <a href="{{ url_for('simulator') }}">Simulateur</a>
+      </div>
+      <div class="footer-copy">© 2026 Ice Cycle</div>
+    </div>
+  </footer>
+
+  <style>
+    #compRotor {
+      animation: spinRotor 4s linear infinite;
+      transform-origin: 340px 340px;
+    }
+    @keyframes spinRotor {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+  </style>
+
+</body>
+</html>
